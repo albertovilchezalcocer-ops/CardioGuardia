@@ -1,0 +1,3215 @@
+<!DOCTYPE html>
+<html lang="es"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CardioGuardia">
+  <meta name="theme-color" content="#B91C1C">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23DC2626'/%3E%3Cstop offset='100%25' stop-color='%23991B1B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cpath d='M90 144s-46-28.5-46-63c0-16.5 13-29 29-29 9.5 0 17 5 17 5s7.5-5 17-5c16 0 29 12.5 29 29 0 34.5-46 63-46 63z' fill='%23ffffff' fill-opacity='0.2'/%3E%3Cpolyline points='26,92 56,92 68,66 84,122 100,54 114,104 124,92 154,92' fill='none' stroke='%23ffffff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23DC2626'/%3E%3Cpolyline points='8,34 20,34 25,22 31,46 37,16 42,39 46,34 56,34' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>CardioGuardia · Gestión de Guardias</title>
+
+  <style>
+    :root {
+      --crimson-50: #FEF2F2;
+      --crimson-100: #FEE2E2;
+      --crimson-200: #FECACA;
+      --crimson-300: #FCA5A5;
+      --crimson-500: #EF4444;
+      --crimson-600: #DC2626;
+      --crimson-700: #B91C1C;
+      --crimson-800: #991B1B;
+      --crimson-900: #7F1D1D;
+      --sky-50: #F0F9FF;
+      --sky-100: #E0F2FE;
+      --sky-200: #BAE6FD;
+      --sky-600: #0284C7;
+      --sky-700: #0369A1;
+      --sky-900: #0C4A6E;
+      --emerald-50: #ECFDF5;
+      --emerald-200: #A7F3D0;
+      --emerald-500: #10B981;
+      --emerald-700: #047857;
+      --slate-50: #F8FAFC;
+      --slate-100: #F1F5F9;
+      --slate-200: #E2E8F0;
+      --slate-300: #CBD5E1;
+      --slate-400: #94A3B8;
+      --slate-500: #64748B;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1E293B;
+      --slate-900: #0F172A;
+      --white: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #E2E8F0;
+      color: var(--slate-900);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    #app-shell {
+      max-width: 440px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--slate-50);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 16px 48px rgba(15, 23, 42, 0.14);
+    }
+
+    @media (max-width: 460px) {
+      body {
+        background-color: var(--slate-50);
+      }
+      #app-shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* Banner aviso entorno temporal */
+    .sandbox-banner {
+      background: #FFFBEB;
+      border-bottom: 1px solid #FDE68A;
+      padding: 9px 14px;
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: #78350F;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sandbox-banner.hidden { display: none; }
+    .sandbox-close {
+      background: transparent;
+      border: none;
+      color: #92400E;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    /* Header sticky */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--crimson-100);
+      padding: calc(env(safe-area-inset-top, 10px) + 6px) 16px 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .app-header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--slate-900);
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--crimson-600);
+      display: inline-block;
+      box-shadow: 0 0 0 3px var(--crimson-100);
+    }
+
+    .saved-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-200);
+      font-size: 10.5px;
+      font-weight: 700;
+      transition: transform 0.18s ease, opacity 0.2s ease;
+    }
+    .saved-pill.flash {
+      transform: scale(1.06);
+    }
+
+    /* Main Scroll Area */
+    .app-content {
+      flex: 1;
+      padding: 12px 14px calc(env(safe-area-inset-bottom, 14px) + 84px) 14px;
+      overflow-y: auto;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      max-width: 440px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--slate-200);
+      padding-bottom: env(safe-area-inset-bottom, 8px);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: calc(64px + env(safe-area-inset-bottom, 8px));
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--slate-400);
+      cursor: pointer;
+      position: relative;
+      padding: 4px 2px;
+      transition: color 0.15s ease, transform 0.1s ease;
+    }
+    .nav-btn:active { transform: scale(0.94); }
+    .nav-btn.active {
+      color: var(--crimson-600);
+    }
+    .nav-icon-wrap {
+      width: 30px;
+      height: 28px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .nav-btn.active .nav-icon-wrap {
+      background: var(--crimson-50);
+    }
+    .nav-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .nav-btn.active .nav-label {
+      font-weight: 800;
+      color: var(--crimson-600);
+    }
+    .nav-badge {
+      position: absolute;
+      top: -3px;
+      right: -5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--crimson-600);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(220, 38, 38, 0.35);
+    }
+
+    /* Botones generales */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson-600), var(--crimson-700));
+      color: var(--white);
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.24);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.96); }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--slate-800);
+      border: 1px solid var(--slate-200);
+      border-radius: 13px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+
+    .btn-coro-rescue {
+      background: var(--crimson-50);
+      color: var(--crimson-700);
+      border: 1px solid var(--crimson-200);
+      border-radius: 11px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .btn-coro-rescue:active { transform: scale(0.96); }
+
+    /* Tarjetas y Badges */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 2px 8px 2px;
+    }
+    .section-title-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 2px 8px 2px;
+    }
+    .section-title-bar:first-child { margin-top: 2px; }
+    .red-pill-bar {
+      width: 4px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--crimson-600);
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .card.crimson-border {
+      border-color: var(--crimson-100);
+    }
+    .card.completed-card {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: var(--slate-200);
+      opacity: 0.82;
+    }
+    .card.long-pressing {
+      transform: scale(0.975);
+      border-color: var(--crimson-500);
+    }
+    /* Resaltado Azul Claro para Ingresos con HD / ARRT / TDI / CVE */
+    .card.procedure-highlight {
+      background: var(--sky-100);
+      border: 1.5px solid var(--sky-600);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.12);
+    }
+
+    .nhc-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: var(--crimson-50);
+      color: var(--crimson-700);
+      border: 1px solid var(--crimson-200);
+    }
+    .nhc-badge.muted {
+      background: var(--slate-100);
+      color: var(--slate-600);
+      border-color: var(--slate-200);
+    }
+    .nhc-badge.sky {
+      background: var(--sky-600);
+      color: var(--white);
+      border-color: var(--sky-600);
+    }
+
+    .time-stamp {
+      font-size: 11px;
+      color: var(--slate-400);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .dest-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--crimson-100);
+      color: var(--crimson-800);
+    }
+    .dest-badge.alta {
+      background: var(--slate-100);
+      color: var(--slate-600);
+    }
+
+    .proc-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: var(--sky-200);
+      color: var(--sky-900);
+      border: 1px solid #7DD3FC;
+    }
+
+    /* Ticket grande MiBusca */
+    .big-check-btn {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 16px;
+      border: 2px solid var(--crimson-200);
+      background: var(--crimson-50);
+      color: var(--crimson-300);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .big-check-btn:active { transform: scale(0.9); }
+    .big-check-btn.checked {
+      background: var(--emerald-500);
+      border-color: var(--emerald-500);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Inputs y formularios */
+    .field-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+      margin-bottom: 4px;
+    }
+    .input-box, .textarea-box, .select-box {
+      width: 100%;
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 13px;
+      color: var(--slate-900);
+      font-family: inherit;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .input-box:focus, .textarea-box:focus, .select-box:focus {
+      outline: none;
+      background: var(--white);
+      border-color: var(--crimson-600);
+    }
+    .textarea-box {
+      resize: vertical;
+      line-height: 1.42;
+    }
+
+    /* Checklist items */
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      margin-bottom: 6px;
+    }
+    .task-row.in-sky {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: var(--sky-200);
+    }
+    .task-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--slate-800);
+    }
+    .task-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--crimson-600);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .task-done-text {
+      text-decoration: line-through;
+      color: var(--slate-400);
+    }
+    .icon-del-btn {
+      border: none;
+      background: transparent;
+      color: var(--slate-400);
+      padding: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .icon-del-btn:hover { color: var(--crimson-600); }
+
+    /* Procedure toggle pills */
+    .proc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .proc-check-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--slate-200);
+      background: rgba(255, 255, 255, 0.85);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+      cursor: pointer;
+      user-select: none;
+    }
+    .proc-check-pill.active {
+      background: var(--sky-600);
+      border-color: var(--sky-600);
+      color: var(--white);
+    }
+    .proc-check-pill input {
+      accent-color: var(--sky-600);
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Bottom Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: fadeIn 0.18s ease-out;
+    }
+    .modal-backdrop.center {
+      align-items: center;
+      padding: 16px;
+    }
+    .sheet-panel {
+      width: 100%;
+      max-width: 440px;
+      background: var(--white);
+      border-radius: 26px 26px 0 0;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.22);
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dialog-panel {
+      width: 100%;
+      max-width: 390px;
+      background: var(--white);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      animation: fadeIn 0.18s ease-out;
+    }
+    .sheet-header {
+      padding: 12px 18px 12px 18px;
+      border-bottom: 1px solid var(--slate-100);
+      flex-shrink: 0;
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--slate-200);
+      margin: 0 auto 10px auto;
+    }
+    .sheet-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .sheet-footer {
+      padding: 12px 18px calc(env(safe-area-inset-bottom, 12px) + 10px) 18px;
+      border-top: 1px solid var(--slate-100);
+      background: var(--slate-50);
+      flex-shrink: 0;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Chips de plantillas y fármacos */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-btn {
+      border: 1px solid var(--crimson-200);
+      background: var(--crimson-50);
+      color: var(--crimson-700);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn:active { transform: scale(0.95); }
+
+    /* Destinos Grid */
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .dest-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--crimson-200);
+      background: var(--crimson-50);
+      color: var(--crimson-700);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dest-btn.active {
+      background: var(--crimson-600);
+      border-color: var(--crimson-600);
+      color: var(--white);
+    }
+    .dest-btn.no-ing {
+      grid-column: span 2;
+      background: var(--slate-100);
+      border-color: var(--slate-200);
+      color: var(--slate-700);
+    }
+    .dest-btn.no-ing.active {
+      background: var(--slate-800);
+      border-color: var(--slate-800);
+      color: var(--white);
+    }
+
+    /* Filter Pills TAREAS */
+    .filter-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--slate-200);
+      background: var(--white);
+      color: var(--slate-600);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--crimson-600);
+      border-color: var(--crimson-600);
+      color: var(--white);
+    }
+
+    /* Hero Stats Card */
+    .hero-stats {
+      background: linear-gradient(135deg, var(--crimson-600), var(--crimson-800));
+      color: var(--white);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(185, 28, 28, 0.25);
+      margin-bottom: 12px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .hero-box {
+      background: rgba(255, 255, 255, 0.13);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .hero-num {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+    .hero-lbl {
+      font-size: 10.5px;
+      color: var(--crimson-100);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 10px) + 58px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 90%;
+      max-width: 390px;
+    }
+    .toast-msg {
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--white);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      animation: fadeIn 0.18s ease-out;
+    }
+    .toast-msg.success { background: var(--emerald-700); }
+    .toast-msg.danger { background: var(--crimson-700); }
+
+    /* Utilidades layout */
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .flex-start-between { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .flex-wrap-gap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .grid-3-cols { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+    .grid-2-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-4-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .pt-2 { padding-top: 8px; }
+    .border-t-light { border-top: 1px solid var(--slate-100); }
+    .border-t-sky { border-top: 1px solid var(--sky-200); }
+  </style>
+</head>
+<body>
+
+  <div id="app-shell">
+    <!-- Aviso si se ejecuta dentro de un iframe o vista previa temporal -->
+    <div id="sandbox-banner" class="sandbox-banner">
+      <div>
+        <strong>Nota de guardado en iPhone:</strong> Estás en una vista previa temporal. Para que tus pacientes se guarden siempre al cerrar la app, descarga este archivo desde <strong>MisGuardias → Descargar App (.html)</strong> y ábrelo desde una URL fija o Safari antes de pulsar <em>Añadir a pantalla de inicio</em>.
+      </div>
+      <button type="button" class="sandbox-close" onclick="dismissSandboxBanner()">✕</button>
+    </div>
+
+    <!-- Cabecera fija -->
+    <header id="app-header" class="app-header">
+          <div>
+            <div class="header-title-row">
+              <h1>MisGuardias</h1>
+              <span id="saved-status-pill" class="saved-pill">✓ Guardado</span>
+            </div>
+            <div class="header-sub" style="text-transform:capitalize">domingo, 13 de diciembre</div>
+          </div>
+          <div style="color:var(--white);background:var(--crimson-600);padding:8px;border-radius:12px">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          </div>
+        </header>
+
+    <!-- Contenido principal -->
+    <main id="app-content" class="app-content">
+        <div class="hero-stats">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--crimson-100)">
+            Informe Estadístico de Guardia
+          </div>
+          <div class="hero-grid">
+            <div class="hero-box">
+              <div class="hero-num">0</div>
+              <div class="hero-lbl">Llamadas Busca</div>
+            </div>
+            <div class="hero-box">
+              <div class="hero-num">0</div>
+              <div class="hero-lbl">Ingresos</div>
+            </div>
+            <div class="hero-box">
+              <div class="hero-num">0/6</div>
+              <div class="hero-lbl">Camas UCOR</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:12.5px;font-weight:900;text-transform:uppercase;color:var(--slate-800);margin-bottom:10px">
+            Desglose de Actividad
+          </h3>
+
+          <div class="flex-between" style="font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--slate-100)">
+            <span style="color:var(--slate-600)">Encargos MiBusca resueltos</span>
+            <strong>0 / 0</strong>
+          </div>
+
+          <div style="padding:9px 0;border-bottom:1px solid var(--slate-100)">
+            <div style="font-size:12px;color:var(--slate-600);margin-bottom:6px">Ingresos por ubicación:</div>
+            <div class="grid-4-cols" style="text-align:center">
+              <div style="background:var(--crimson-50);border:1px solid var(--crimson-100);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--crimson-700)">0</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--crimson-900)">PLANTA</div>
+              </div>
+              <div style="background:var(--crimson-50);border:1px solid var(--crimson-100);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--crimson-700)">0</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--crimson-900)">CORO</div>
+              </div>
+              <div style="background:var(--crimson-50);border:1px solid var(--crimson-100);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--crimson-700)">0</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--crimson-900)">CÓDIGO</div>
+              </div>
+              <div style="background:var(--crimson-50);border:1px solid var(--crimson-100);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--crimson-700)">0</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--crimson-900)">OTROS</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="padding:9px 0;border-bottom:1px solid var(--slate-100)">
+            <div style="font-size:12px;color:var(--slate-600);margin-bottom:6px">Procedimientos marcados para pase:</div>
+            <div class="grid-4-cols" style="text-align:center">
+              <div style="background:var(--sky-50);border:1px solid var(--sky-200);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--sky-700)">0</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--sky-900)">HD</div>
+              </div>
+              <div style="background:var(--sky-50);border:1px solid var(--sky-200);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--sky-700)">0</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--sky-900)">ARRT</div>
+              </div>
+              <div style="background:var(--sky-50);border:1px solid var(--sky-200);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--sky-700)">0</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--sky-900)">TDI</div>
+              </div>
+              <div style="background:var(--sky-50);border:1px solid var(--sky-200);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--sky-700)">0</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--sky-900)">CVE</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-between" style="font-size:12.5px;padding-top:8px">
+            <span style="color:var(--slate-600)">Tareas completadas</span>
+            <strong>0 / 0</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" style="width:100%;padding:15px;font-size:14px;margin-bottom:6px" onclick="generateAndSharePDF()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+          <span>Generar PDF Resumen y Guardar en Drive</span>
+        </button>
+        <p style="font-size:11px;color:var(--slate-400);text-align:center;margin-bottom:14px">
+          Abre la hoja de compartir de iOS para guardarlo directamente en Google Drive o Archivos.
+        </p>
+
+        <div class="card">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--slate-500);margin-bottom:8px">
+            Copias de seguridad y App offline
+          </div>
+          <div class="grid-2-cols mb-2">
+            <button type="button" class="btn-secondary" onclick="exportGuardiaJSON()">Exportar copia (.json)</button>
+            <label class="btn-secondary" style="cursor:pointer">
+              Importar (.json)
+              <input type="file" accept=".json,application/json" style="display:none" onchange="importGuardiaJSON(event)">
+            </label>
+          </div>
+          <button type="button" class="btn-secondary" style="width:100%" onclick="downloadStandaloneHTML()">
+            Descargar App (.html) para Safari / Inicio
+          </button>
+        </div>
+
+        <button type="button" class="btn-secondary" style="width:100%;padding:13px;color:var(--crimson-600);border-color:var(--crimson-200);margin-top:4px" onclick="openResetModal()">
+          Borrar todos los datos y reiniciar guardia
+        </button>
+      </main>
+
+    <!-- Navegación inferior fija -->
+    <nav id="bottom-nav" class="bottom-nav">
+          <button type="button" class="nav-btn " onclick="switchTab('MiBusca')">
+            <div class="nav-icon-wrap">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              
+            </div>
+            <span class="nav-label">MiBusca</span>
+          </button>
+        
+          <button type="button" class="nav-btn " onclick="switchTab('MisIngresos')">
+            <div class="nav-icon-wrap">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"></path><path d="M2 8h18a2 2 0 0 1 2 2v10"></path><path d="M2 17h20"></path><path d="M6 8v9"></path></svg>
+              
+            </div>
+            <span class="nav-label">MisIngresos</span>
+          </button>
+        
+          <button type="button" class="nav-btn " onclick="switchTab('UCOR')">
+            <div class="nav-icon-wrap">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"></path></svg>
+              
+            </div>
+            <span class="nav-label">UCOR</span>
+          </button>
+        
+          <button type="button" class="nav-btn " onclick="switchTab('TAREAS')">
+            <div class="nav-icon-wrap">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1"></rect><path d="m3 17 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>
+              
+            </div>
+            <span class="nav-label">TAREAS</span>
+          </button>
+        
+          <button type="button" class="nav-btn active" onclick="switchTab('MisGuardias')">
+            <div class="nav-icon-wrap">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              
+            </div>
+            <span class="nav-label">MisGuardias</span>
+          </button>
+        </nav>
+
+    <!-- Contenedor de Modales -->
+    <div id="modal-root"></div>
+
+    <!-- Contenedor de Notificaciones -->
+    <div id="toast-container" class="toast-wrap"></div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. ICONOS SVG INTEGRADOS (Cero dependencias externas)
+       ========================================================================== */
+    const ICONS = {
+      bell: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      bed: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>',
+      heart: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>',
+      tasks: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>',
+      report: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>',
+      checkBig: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      plus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+      importCoro: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+      share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>'
+    };
+
+    /* ==========================================================================
+       2. CONSTANTES CLÍNICAS Y PLANTILLAS
+       ========================================================================== */
+    const STORAGE_KEY = 'cardioguardia_state_v3';
+    const IDB_NAME = 'CardioGuardiaDB';
+    const IDB_STORE = 'shift_data';
+    const IDB_KEY = 'active_shift';
+
+    const PLANTILLAS = {
+      'Alta': ['Nota', 'Citas'],
+      'Observación': ['Nota', 'Citas', 'MUP'],
+      'Ingreso a Planta': [
+        'Medicación',
+        'Por si acaso',
+        'Eco',
+        'Antecedentes',
+        'Informe',
+        'Familia',
+        'Pruebas',
+        'Analítica global',
+        'Consentimientos',
+        'Estudios',
+        'Pizarra',
+        'Validar hasta el lunes si precisa'
+      ],
+      'Ingreso a Coronaria': [
+        'Llamar a que me lo muevan ya enfermería',
+        'Medicación',
+        'Por si acaso',
+        'Eco',
+        'Antecedentes',
+        'Informe',
+        'Familia',
+        'Pruebas',
+        'Analítica global',
+        'Analítica urgente de control',
+        'Consentimientos',
+        'Estudios',
+        'Pizarra si cate con consentimiento y prueba'
+      ]
+    };
+
+    const INGRESO_SECTIONS = ['PLANTA', 'CORO', 'CÓDIGO', 'OTROS'];
+    const TAREAS_SECTIONS = ['CORO', 'BUSCA', 'URGENCIAS', 'CITAS', 'ESTUDIOS', 'DUDAS'];
+    const PROCEDIMIENTOS_META = [
+      { key: 'HD', short: 'HD', label: 'Cateterismo cardíaco' },
+      { key: 'ARRT', short: 'ARRT', label: 'Arritmias' },
+      { key: 'TDI', short: 'TDI', label: 'Test detección isquemia' },
+      { key: 'CVE', short: 'CVE', label: 'Cardioversión eléctrica' }
+    ];
+    const FARMACOS_CHIPS = [
+      'AAS + Ticagrelor',
+      'Furosemida iv',
+      'Noradrenalina',
+      'Dobutamina',
+      'Amiodarona',
+      'Enoxaparina / HNF',
+      'Nitroglicerina iv'
+    ];
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function currentHHMM() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /* ==========================================================================
+       3. ESTADO INICIAL Y DOBLE PERSISTENCIA (localStorage + IndexedDB)
+       ========================================================================== */
+    function getDefaultState() {
+      return {
+        activeTab: 'MiBusca',
+        shiftDate: new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }),
+        updatedAt: Date.now(),
+        busca: [
+          {
+            id: 'b-init-1',
+            nhc: '482910',
+            nombre: 'Manuel R. G. (82a)',
+            motivo: 'Dolor centrotorácico en reposo · 2ª troponina 21:30',
+            enfermedadActual: 'Varón 82a, 3 vasos con stents (TCI, DA, Bisectriz). Dolor centrotorácico sin relación con esfuerzos.',
+            notas: 'Revisar 2ª troponina a las 21:30h. Box 4-1.',
+            createdAt: '16:15',
+            completed: false,
+            destino: '',
+            linkedIngresoId: null,
+            tasks: [
+              { id: 'tb-1', text: 'Mirar 2ª troponina a las 21:30', done: false },
+              { id: 'tb-2', text: 'Repetir ECG si nuevo dolor', done: true }
+            ]
+          },
+          {
+            id: 'b-init-2',
+            nhc: '319044',
+            nombre: 'Pilar M. S. (76a)',
+            motivo: 'FA 140 lpm con 100 atenolol · Sintrom pasado',
+            enfermedadActual: 'Dolor hemitorácico izquierdo atípico esta mañana. FA rápida e INR supraterapéutico.',
+            notas: 'Ajustar anticoagulación y control de frecuencia.',
+            createdAt: '17:40',
+            completed: false,
+            destino: '',
+            linkedIngresoId: null,
+            tasks: [
+              { id: 'tb-3', text: 'Revisar INR y ajustar Sintrom', done: false }
+            ]
+          },
+          {
+            id: 'b-init-3',
+            nhc: '590128',
+            nombre: 'Julián V. T. (90a)',
+            motivo: '3 síncopes · Tropo 62/59 · FA 64 BAV1',
+            enfermedadActual: 'Síncopes de perfil cardiogénico en últimas 24h. Ingresa en Coronaria para telemetría y marcapasos.',
+            notas: 'Vigilar hematuria y sonda vesical.',
+            createdAt: '15:05',
+            completed: true,
+            destino: 'CORO',
+            linkedIngresoId: 'ing-init-2',
+            tasks: [
+              { id: 'tb-4', text: 'Llamar enfermería traslado CORO', done: true },
+              { id: 'tb-5', text: 'Consentimiento marcapasos', done: true }
+            ]
+          }
+        ],
+        ingresos: [
+          {
+            id: 'ing-init-1',
+            section: 'PLANTA',
+            nhc: '702311',
+            nombre: 'Francisca D. B.',
+            motivo: 'EAo severa sintomática (angina) · Estudio pre-TAVI',
+            notas: 'Pendiente cateterismo diagnóstico y AngioTC.',
+            procedures: { HD: true, ARRT: false, TDI: false, CVE: false },
+            tasks: [
+              { id: 'ti-1', text: 'Consentimientos pre-TAVI y pizarra', done: false },
+              { id: 'ti-2', text: 'Informar a familia', done: true }
+            ]
+          },
+          {
+            id: 'ing-init-2',
+            section: 'CORO',
+            nhc: '590128',
+            nombre: 'Julián V. T. (90a)',
+            motivo: 'Síncope con TCE · BAV avanzado / Candidato MCP',
+            notas: 'FA 64 lpm + BAV1. Hematuria leve con sonda.',
+            procedures: { HD: false, ARRT: true, TDI: false, CVE: false },
+            tasks: [
+              { id: 'ti-3', text: 'Consentimiento marcapasos definitivo', done: true },
+              { id: 'ti-4', text: 'Valorar retirada de sonda vesical', done: false }
+            ]
+          },
+          {
+            id: 'ing-init-3',
+            section: 'CORO',
+            nhc: '210945',
+            nombre: 'José G. C.',
+            motivo: 'IAM no Q con cambios dinámicos V4-V6 · Cate mañana',
+            notas: 'Doble antiagregación iniciada.',
+            procedures: { HD: true, ARRT: false, TDI: false, CVE: false },
+            tasks: [
+              { id: 'ti-5', text: 'Pizarra cate con consentimiento y analítica', done: false }
+            ]
+          },
+          {
+            id: 'ing-init-4',
+            section: 'CÓDIGO',
+            nhc: '883412',
+            nombre: 'Carlos A. M. (58a)',
+            motivo: 'SCACEST inferior · ICP primaria sobre CD',
+            notas: 'Compresor radial puesto.',
+            procedures: { HD: true, ARRT: false, TDI: false, CVE: false },
+            tasks: [
+              { id: 'ti-6', text: 'Retirar compresor radial según pauta', done: false }
+            ]
+          },
+          {
+            id: 'ing-init-5',
+            section: 'OTROS',
+            nhc: '445190',
+            nombre: 'Radu N. (61a)',
+            motivo: 'Taquicardiomiopatía en Neumo · CVE programada mañana',
+            notas: 'Potasio y función renal revisados.',
+            procedures: { HD: false, ARRT: false, TDI: false, CVE: true },
+            tasks: [
+              { id: 'ti-7', text: 'Confirmar ayunas y anticoagulación para CVE', done: false }
+            ]
+          }
+        ],
+        ucor: [
+          {
+            box: 1,
+            nombre: 'José G. C.',
+            nhc: '210945',
+            motivo: 'IAM no Q con cambios V4-V6 · Cate mañana',
+            antecedentes: 'HTA, dislipemia, exfumador.',
+            eco: 'FEVI 48% con hipocinesia anterior media-apical.',
+            farmacos: 'AAS 100 mg, Clopidogrel 75 mg, Fondaparinux 2.5 mg sc, Atorvastatina 80 mg.',
+            tasks: [
+              { id: 'u1-1', text: 'Cate mañana a primera hora', done: false }
+            ]
+          },
+          {
+            box: 2,
+            nombre: 'Isidoro M. P.',
+            nhc: '334812',
+            motivo: 'Endocarditis infecciosa + EAP / Sobrecarga hídrica',
+            antecedentes: 'Chaleco desfibrilador. Prótesis aórtica biológica.',
+            eco: 'Vegetación móvil 9 mm en velo aórtico. FEVI 40%.',
+            farmacos: 'Perfusión Furosemida 10 mg/h, Ampicilina + Ceftriaxona iv.',
+            tasks: [
+              { id: 'u2-1', text: 'Balance hídrico estricto y gasometría', done: false }
+            ]
+          },
+          {
+            box: 3,
+            nombre: '',
+            nhc: '',
+            motivo: '',
+            antecedentes: '',
+            eco: '',
+            farmacos: '',
+            tasks: []
+          },
+          {
+            box: 4,
+            nombre: '',
+            nhc: '',
+            motivo: '',
+            antecedentes: '',
+            eco: '',
+            farmacos: '',
+            tasks: []
+          },
+          {
+            box: 5,
+            nombre: '',
+            nhc: '',
+            motivo: '',
+            antecedentes: '',
+            eco: '',
+            farmacos: '',
+            tasks: []
+          },
+          {
+            box: 6,
+            nombre: '',
+            nhc: '',
+            motivo: '',
+            antecedentes: '',
+            eco: '',
+            farmacos: '',
+            tasks: []
+          }
+        ],
+        tareas: {
+          'CORO': [
+            { id: 'ts-1', text: 'Revisar telemetría paciente neuro y Parkinson', done: false, order: 1 },
+            { id: 'ts-2', text: 'Firmar guardia y revisar ing prog', done: true, order: 2 }
+          ],
+          'BUSCA': [
+            { id: 'ts-3', text: 'Valorar Teodula 33-1 ajuste furosemida al alta', done: false, order: 1 }
+          ],
+          'URGENCIAS': [
+            { id: 'ts-4', text: 'Síncope 92 años de esfuerzo en observación', done: false, order: 1 }
+          ],
+          'CITAS': [
+            { id: 'ts-5', text: 'Citas revisión alta cama 202', done: false, order: 1 }
+          ],
+          'ESTUDIOS': [
+            { id: 'ts-6', text: 'Terminar REDCap CVE pendientes', done: false, order: 1 }
+          ],
+          'DUDAS': [
+            { id: 'ts-7', text: 'Comentar en pase dosis antiarrítmico Isabelo', done: false, order: 1 }
+          ]
+        },
+        tareasFilter: 'TODAS'
+      };
+    }
+
+    function normalizeState(rawObj) {
+      const base = getDefaultState();
+      if (!rawObj || typeof rawObj !== 'object') return base;
+      const mergedTareas = {};
+      TAREAS_SECTIONS.forEach(sec => {
+        mergedTareas[sec] = Array.isArray(rawObj.tareas && rawObj.tareas[sec]) ? rawObj.tareas[sec] : [];
+      });
+      const mergedUcor = [1, 2, 3, 4, 5, 6].map(num => {
+        const found = Array.isArray(rawObj.ucor) ? rawObj.ucor.find(b => b && b.box === num) : null;
+        return found ? {
+          box: num,
+          nombre: found.nombre || '',
+          nhc: found.nhc || '',
+          motivo: found.motivo || '',
+          antecedentes: found.antecedentes || '',
+          eco: found.eco || '',
+          farmacos: found.farmacos || '',
+          tasks: Array.isArray(found.tasks) ? found.tasks : []
+        } : {
+          box: num, nombre: '', nhc: '', motivo: '', antecedentes: '', eco: '', farmacos: '', tasks: []
+        };
+      });
+      return {
+        activeTab: rawObj.activeTab || 'MiBusca',
+        shiftDate: rawObj.shiftDate || base.shiftDate,
+        updatedAt: rawObj.updatedAt || Date.now(),
+        busca: Array.isArray(rawObj.busca) ? rawObj.busca : base.busca,
+        ingresos: Array.isArray(rawObj.ingresos) ? rawObj.ingresos : base.ingresos,
+        ucor: mergedUcor,
+        tareas: mergedTareas,
+        tareasFilter: rawObj.tareasFilter || 'TODAS'
+      };
+    }
+
+    let idbDb = null;
+    function getIDB() {
+      return new Promise(resolve => {
+        try {
+          if (!window.indexedDB) return resolve(null);
+          if (idbDb) return resolve(idbDb);
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = e => {
+            idbDb = e.target.result;
+            resolve(idbDb);
+          };
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveToIDB(jsonString) {
+      try {
+        const db = await getIDB();
+        if (!db) return;
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(jsonString, IDB_KEY);
+      } catch {}
+    }
+
+    function readFromIDB() {
+      return new Promise(async resolve => {
+        try {
+          const db = await getIDB();
+          if (!db) return resolve(null);
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+          req.onsuccess = () => {
+            if (!req.result) return resolve(null);
+            try {
+              resolve(JSON.parse(req.result));
+            } catch {
+              resolve(null);
+            }
+          };
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    function loadInitialStateSync() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return normalizeState(JSON.parse(raw));
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadInitialStateSync();
+
+    function flashSavedIndicator() {
+      const pill = document.getElementById('saved-status-pill');
+      if (!pill) return;
+      pill.textContent = '✓ Guardado ' + currentHHMM();
+      pill.classList.add('flash');
+      setTimeout(() => {
+        const el = document.getElementById('saved-status-pill');
+        if (el) el.classList.remove('flash');
+      }, 280);
+    }
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      const serialized = JSON.stringify(state);
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+      } catch {}
+      saveToIDB(serialized);
+      flashSavedIndicator();
+    }
+
+    async function syncFromIDBOnBoot() {
+      const idbObj = await readFromIDB();
+      let localObj = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) localObj = JSON.parse(raw);
+      } catch {}
+
+      if (idbObj && (!localObj || (idbObj.updatedAt && idbObj.updatedAt > (localObj.updatedAt || 0)))) {
+        state = normalizeState(idbObj);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+        renderApp();
+        showToast('Datos recuperados de la memoria local', 'success');
+      } else {
+        // Asegurar que ambas capas tengan el estado actual
+        saveState();
+      }
+    }
+
+    function checkSandboxContext() {
+      try {
+        const isIframe = window.self !== window.top;
+        const host = (window.location.hostname || '').toLowerCase();
+        const isEphemeral = host.includes('usercontent.goog') || host.includes('webcontainer') || window.location.protocol === 'about:';
+        if ((isIframe || isEphemeral) && sessionStorage.getItem('cg_banner_closed') !== '1') {
+          document.getElementById('sandbox-banner').classList.remove('hidden');
+        }
+      } catch {}
+    }
+
+    function dismissSandboxBanner() {
+      try { sessionStorage.setItem('cg_banner_closed', '1'); } catch {}
+      document.getElementById('sandbox-banner').classList.add('hidden');
+    }
+
+    function showToast(text, variant = 'default') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      div.className = 'toast-msg ' + (variant === 'success' ? 'success' : variant === 'danger' ? 'danger' : '');
+      div.textContent = text;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => div.remove(), 260);
+      }, 2100);
+    }
+
+    /* ==========================================================================
+       4. CABECERA Y NAVEGACIÓN INFERIOR (5 PESTAÑAS)
+       ========================================================================== */
+    const TABS = [
+      { id: 'MiBusca', label: 'MiBusca', icon: ICONS.bell },
+      { id: 'MisIngresos', label: 'MisIngresos', icon: ICONS.bed },
+      { id: 'UCOR', label: 'UCOR', icon: ICONS.heart },
+      { id: 'TAREAS', label: 'TAREAS', icon: ICONS.tasks },
+      { id: 'MisGuardias', label: 'MisGuardias', icon: ICONS.report }
+    ];
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      renderApp();
+      const content = document.getElementById('app-content');
+      if (content) content.scrollTop = 0;
+    }
+
+    function renderBottomNav() {
+      const nav = document.getElementById('bottom-nav');
+      const pendingBusca = state.busca.filter(b => !b.completed).length;
+
+      nav.innerHTML = TABS.map(tab => {
+        const active = state.activeTab === tab.id;
+        const badge = tab.id === 'MiBusca' && pendingBusca > 0
+          ? `<span class="nav-badge">${pendingBusca}</span>`
+          : '';
+        return `
+          <button type="button" class="nav-btn ${active ? 'active' : ''}" onclick="switchTab('${tab.id}')">
+            <div class="nav-icon-wrap">
+              ${tab.icon}
+              ${badge}
+            </div>
+            <span class="nav-label">${tab.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderHeader() {
+      const header = document.getElementById('app-header');
+      const pill = `<span id="saved-status-pill" class="saved-pill">✓ Guardado</span>`;
+
+      if (state.activeTab === 'MiBusca') {
+        const pending = state.busca.filter(b => !b.completed).length;
+        const done = state.busca.filter(b => b.completed).length;
+        header.innerHTML = `
+          <div>
+            <div class="header-title-row">
+              <span class="pulse-dot"></span>
+              <h1>MiBusca</h1>
+              ${pill}
+            </div>
+            <div class="header-sub"><strong style="color:var(--crimson-600)">${pending} pendientes</strong> · ${done} resueltos</div>
+          </div>
+          <button type="button" class="btn-primary" onclick="openNewBuscaModal()">
+            ${ICONS.plus}
+            <span>Nuevo Encargo</span>
+          </button>
+        `;
+      } else if (state.activeTab === 'MisIngresos') {
+        const total = state.ingresos.length;
+        const withProcs = state.ingresos.filter(i => Object.values(i.procedures || {}).some(Boolean)).length;
+        header.innerHTML = `
+          <div>
+            <div class="header-title-row">
+              <h1>MisIngresos</h1>
+              ${pill}
+            </div>
+            <div class="header-sub"><strong style="color:var(--crimson-600)">${total} ingresos</strong> · <span style="color:var(--sky-700);font-weight:700">${withProcs} con proc.</span></div>
+          </div>
+          <button type="button" class="btn-primary" onclick="openNewIngresoModal()">
+            ${ICONS.plus}
+            <span>Ingreso</span>
+          </button>
+        `;
+      } else if (state.activeTab === 'UCOR') {
+        const occ = state.ucor.filter(b => b.nombre && b.nombre.trim() !== '').length;
+        header.innerHTML = `
+          <div>
+            <div class="header-title-row">
+              <h1>UCOR</h1>
+              <span class="nhc-badge">6 BOXES</span>
+              ${pill}
+            </div>
+            <div class="header-sub">Camas ocupadas: <strong style="color:var(--crimson-600)">${occ} / 6</strong></div>
+          </div>
+          <div style="color:var(--crimson-600);background:var(--crimson-50);padding:8px;border-radius:12px;border:1px solid var(--crimson-100)">
+            ${ICONS.heart}
+          </div>
+        `;
+      } else if (state.activeTab === 'TAREAS') {
+        const all = Object.values(state.tareas).flat();
+        const pend = all.filter(t => !t.done).length;
+        header.innerHTML = `
+          <div>
+            <div class="header-title-row">
+              <h1>TAREAS</h1>
+              ${pill}
+            </div>
+            <div class="header-sub"><strong style="color:var(--crimson-600)">${pend} pendientes</strong> de ${all.length} totales</div>
+          </div>
+          <span class="nhc-badge muted">Orden escrito</span>
+        `;
+      } else {
+        header.innerHTML = `
+          <div>
+            <div class="header-title-row">
+              <h1>MisGuardias</h1>
+              ${pill}
+            </div>
+            <div class="header-sub" style="text-transform:capitalize">${escapeHtml(state.shiftDate)}</div>
+          </div>
+          <div style="color:var(--white);background:var(--crimson-600);padding:8px;border-radius:12px">
+            ${ICONS.report}
+          </div>
+        `;
+      }
+    }
+
+    /* ==========================================================================
+       5. PESTAÑA 1: MiBusca
+       ========================================================================== */
+    function renderMiBusca() {
+      const el = document.getElementById('app-content');
+      const uncompleted = state.busca.filter(b => !b.completed);
+      const completed = state.busca.filter(b => b.completed);
+
+      if (state.busca.length === 0) {
+        el.innerHTML = `
+          <div style="text-align:center;padding:56px 24px">
+            <div style="width:60px;height:60px;border-radius:20px;background:var(--crimson-50);color:var(--crimson-600);display:flex;align-items:center;justify-content:center;margin:0 auto 14px auto;border:1px solid var(--crimson-100)">
+              ${ICONS.bell}
+            </div>
+            <h3 style="font-size:16px;font-weight:800;color:var(--slate-800)">Busca despejado</h3>
+            <p style="font-size:12.5px;color:var(--slate-500);margin-top:6px">Pulsa <strong>+ Nuevo Encargo</strong> cada vez que recibas una llamada durante la guardia.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const renderCard = (item) => {
+        const totalT = (item.tasks || []).length;
+        const doneT = (item.tasks || []).filter(t => t.done).length;
+        const destHtml = item.destino && item.destino !== 'NO INGRESO'
+          ? `<span class="dest-badge">→ ${escapeHtml(item.destino)}</span>`
+          : item.destino === 'NO INGRESO'
+          ? `<span class="dest-badge alta">No ingreso</span>`
+          : '';
+
+        return `
+          <div class="card busca-card ${item.completed ? 'completed-card' : 'crimson-border'}" data-busca-id="${item.id}">
+            <div class="flex-start-between">
+              <div style="flex:1;min-width:0;cursor:pointer" onclick="openBuscaDetailModal('${item.id}')">
+                <div class="flex-wrap-gap" style="margin-bottom:5px">
+                  <span class="nhc-badge ${item.completed ? 'muted' : ''}">NHC ${escapeHtml(item.nhc || 'S/N')}</span>
+                  <span class="time-stamp">🕒 ${escapeHtml(item.createdAt || '--:--')}</span>
+                  ${destHtml}
+                </div>
+
+                <div style="font-size:15px;font-weight:800;color:${item.completed ? 'var(--slate-500)' : 'var(--slate-900)'};text-decoration:${item.completed ? 'line-through' : 'none'};line-height:1.3">
+                  ${escapeHtml(item.nombre || 'Paciente sin nombre')}
+                </div>
+
+                <div style="font-size:12.5px;color:${item.completed ? 'var(--slate-400)' : 'var(--slate-600)'};margin-top:3px;line-height:1.38">
+                  ${escapeHtml(item.motivo || 'Sin motivo especificado')}
+                </div>
+
+                <div style="margin-top:8px">
+                  ${totalT > 0
+                    ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:${doneT === totalT ? 'var(--emerald-50)' : 'var(--slate-100)'};color:${doneT === totalT ? 'var(--emerald-700)' : 'var(--slate-600)'}">
+                         ✓ ${doneT}/${totalT} actividades
+                       </span>`
+                    : `<span style="font-size:11px;color:var(--slate-400);font-style:italic">Tocar para editar / tareas</span>`
+                  }
+                </div>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Marcar completado"
+                class="big-check-btn ${item.completed ? 'checked' : ''}"
+                onclick="event.stopPropagation(); toggleBuscaCompleted('${item.id}')"
+              >
+                ${ICONS.checkBig}
+              </button>
+            </div>
+          </div>
+        `;
+      };
+
+      let html = '';
+      if (uncompleted.length > 0) {
+        html += `
+          <div class="section-divider">
+            <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--crimson-700)">Pendientes (${uncompleted.length})</span>
+            <span style="font-size:10.5px;color:var(--slate-400)">Mantén pulsado para borrar</span>
+          </div>
+        `;
+        html += uncompleted.map(renderCard).join('');
+      }
+
+      if (completed.length > 0) {
+        html += `
+          <div class="section-divider" style="margin-top:16px">
+            <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--slate-400)">Completados (${completed.length})</span>
+          </div>
+        `;
+        html += completed.map(renderCard).join('');
+      }
+
+      el.innerHTML = html;
+      attachLongPressToBusca();
+    }
+
+    function attachLongPressToBusca() {
+      document.querySelectorAll('.busca-card').forEach(card => {
+        const id = card.getAttribute('data-busca-id');
+        let timer = null;
+        let moved = false;
+
+        const start = (e) => {
+          if (e.target.closest('button')) return;
+          moved = false;
+          card.classList.add('long-pressing');
+          timer = setTimeout(() => {
+            card.classList.remove('long-pressing');
+            if (!moved) {
+              if (navigator.vibrate) try { navigator.vibrate(40); } catch {}
+              openDeleteBuscaModal(id);
+            }
+          }, 580);
+        };
+        const cancel = () => {
+          card.classList.remove('long-pressing');
+          if (timer) clearTimeout(timer);
+        };
+        const move = () => {
+          moved = true;
+          cancel();
+        };
+
+        card.addEventListener('touchstart', start, { passive: true });
+        card.addEventListener('touchend', cancel);
+        card.addEventListener('touchmove', move, { passive: true });
+        card.addEventListener('mousedown', start);
+        card.addEventListener('mouseup', cancel);
+        card.addEventListener('mouseleave', cancel);
+      });
+    }
+
+    function openDeleteBuscaModal(id) {
+      const item = state.busca.find(b => b.id === id);
+      if (!item) return;
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop center" onclick="closeModal()">
+          <div class="dialog-panel" onclick="event.stopPropagation()">
+            <h3 style="font-size:16px;font-weight:800;text-align:center;color:var(--slate-900)">¿Eliminar encargo?</h3>
+            <p style="font-size:12.5px;color:var(--slate-500);text-align:center;margin-top:6px;line-height:1.4">
+              Se eliminará <strong>${escapeHtml(item.nombre || 'Paciente')}</strong> (NHC ${escapeHtml(item.nhc || 'S/N')}) de MiBusca.
+            </p>
+            <div class="grid-2-cols" style="margin-top:18px">
+              <button type="button" class="btn-secondary" style="padding:11px" onclick="closeModal()">Cancelar</button>
+              <button type="button" class="btn-primary" style="padding:11px" onclick="confirmDeleteBusca('${item.id}')">Eliminar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmDeleteBusca(id) {
+      state.busca = state.busca.filter(b => b.id !== id);
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Encargo eliminado', 'danger');
+    }
+
+    function toggleBuscaCompleted(id) {
+      const item = state.busca.find(b => b.id === id);
+      if (!item) return;
+      item.completed = !item.completed;
+      saveState();
+      renderApp();
+      if (item.completed) showToast('Encargo completado ✓', 'success');
+    }
+
+    function openNewBuscaModal() {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+              <div class="sheet-handle"></div>
+              <div class="flex-between">
+                <div>
+                  <h2 style="font-size:17px;font-weight:800">Nuevo Encargo al Busca</h2>
+                  <div style="font-size:11.5px;color:var(--slate-500)">Hora automática: <strong>${currentHHMM()}</strong></div>
+                </div>
+                <button type="button" class="btn-secondary" style="padding:6px 10px" onclick="closeModal()">✕</button>
+              </div>
+            </div>
+            <form onsubmit="handleCreateBusca(event)" class="sheet-body">
+              <div class="grid-3-cols mb-3">
+                <div>
+                  <label class="field-label">NHC</label>
+                  <input id="nb-nhc" type="text" inputmode="numeric" placeholder="482910" class="input-box" style="font-weight:700" />
+                </div>
+                <div>
+                  <label class="field-label">Nombre y Edad *</label>
+                  <input id="nb-nombre" type="text" required placeholder="Ej. Antonio M. (74a)" class="input-box" style="font-weight:700" />
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="field-label">Motivo de consulta / Box *</label>
+                <input id="nb-motivo" type="text" required placeholder="Ej. Dolor torácico + troponina · Box 4-1" class="input-box" />
+              </div>
+              <div class="mb-3">
+                <label class="field-label">Plantilla rápida de actividades (Opcional)</label>
+                <select id="nb-tpl" class="select-box">
+                  <option value="">Ninguna (lista vacía)</option>
+                  <option value="Alta">Alta (Nota, Citas)</option>
+                  <option value="Observación">Observación (Nota, Citas, MUP)</option>
+                  <option value="Ingreso a Planta">Ingreso a Planta (Checklist completo)</option>
+                  <option value="Ingreso a Coronaria">Ingreso a Coronaria (Checklist completo)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%;padding:13px;font-size:13.5px;margin-top:6px">
+                Guardar en MiBusca
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+      setTimeout(() => document.getElementById('nb-nhc')?.focus(), 80);
+    }
+
+    function handleCreateBusca(e) {
+      e.preventDefault();
+      const nhc = document.getElementById('nb-nhc').value.trim();
+      const nombre = document.getElementById('nb-nombre').value.trim();
+      const motivo = document.getElementById('nb-motivo').value.trim();
+      const tpl = document.getElementById('nb-tpl').value;
+
+      const tasks = tpl && PLANTILLAS[tpl]
+        ? PLANTILLAS[tpl].map(text => ({ id: uid(), text, done: false }))
+        : [];
+
+      state.busca.unshift({
+        id: uid(),
+        nhc,
+        nombre,
+        motivo,
+        enfermedadActual: '',
+        notas: '',
+        createdAt: currentHHMM(),
+        completed: false,
+        destino: '',
+        linkedIngresoId: null,
+        tasks
+      });
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Añadido a MiBusca', 'success');
+    }
+
+    function openBuscaDetailModal(id) {
+      const item = state.busca.find(b => b.id === id);
+      if (!item) return;
+
+      const tasksHtml = (item.tasks || []).map(t => `
+        <div class="task-row">
+          <label class="task-label">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleBuscaTask('${item.id}', '${t.id}')" />
+            <span class="${t.done ? 'task-done-text' : ''}">${escapeHtml(t.text)}</span>
+          </label>
+          <button type="button" class="icon-del-btn" onclick="removeBuscaTask('${item.id}', '${t.id}')">✕</button>
+        </div>
+      `).join('');
+
+      const destinos = ['PLANTA', 'CORO', 'CÓDIGO', 'OTROS', 'NO INGRESO'];
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+              <div class="sheet-handle"></div>
+              <div class="flex-between">
+                <div class="flex-wrap-gap">
+                  <span class="nhc-badge">Busca · ${escapeHtml(item.createdAt)}</span>
+                  ${item.completed ? '<span class="saved-pill">Completado ✓</span>' : ''}
+                </div>
+                <div class="flex-wrap-gap">
+                  <button type="button" class="btn-secondary" style="padding:6px 10px;color:var(--crimson-600);border-color:var(--crimson-200)" onclick="openDeleteBuscaModal('${item.id}')">Borrar</button>
+                  <button type="button" class="btn-secondary" style="padding:6px 10px" onclick="closeModal()">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sheet-body">
+              <div class="grid-3-cols mb-3">
+                <div>
+                  <label class="field-label">NHC</label>
+                  <input type="text" value="${escapeHtml(item.nhc)}" oninput="updateBuscaField('${item.id}', 'nhc', this.value)" class="input-box" style="font-weight:700" />
+                </div>
+                <div>
+                  <label class="field-label">Nombre</label>
+                  <input type="text" value="${escapeHtml(item.nombre)}" oninput="updateBuscaField('${item.id}', 'nombre', this.value)" class="input-box" style="font-weight:700" />
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="field-label">Motivo de consulta</label>
+                <input type="text" value="${escapeHtml(item.motivo)}" oninput="updateBuscaField('${item.id}', 'motivo', this.value)" class="input-box" />
+              </div>
+
+              <div class="mb-3">
+                <label class="field-label">Enfermedad actual</label>
+                <textarea rows="3" placeholder="Historia clínica, ECG, troponinas, exploración..." oninput="updateBuscaField('${item.id}', 'enfermedadActual', this.value)" class="textarea-box">${escapeHtml(item.enfermedadActual)}</textarea>
+              </div>
+
+              <div class="mb-3">
+                <label class="field-label">Notas libres</label>
+                <textarea rows="2" placeholder="Anotaciones libres, horas de control, comentarios..." oninput="updateBuscaField('${item.id}', 'notas', this.value)" class="textarea-box" style="background:#FFFBEB">${escapeHtml(item.notas)}</textarea>
+              </div>
+
+              <div class="pt-2 border-t-light mb-3">
+                <div class="flex-between mb-2">
+                  <label class="field-label" style="color:var(--crimson-700);margin:0">Actividades pendientes</label>
+                  <span style="font-size:11px;color:var(--slate-400);font-weight:700">${(item.tasks || []).filter(t => t.done).length}/${(item.tasks || []).length}</span>
+                </div>
+
+                <div class="mb-2">
+                  <div style="font-size:10.5px;color:var(--slate-400);font-weight:700;margin-bottom:5px">Plantillas rápidas:</div>
+                  <div class="chip-wrap">
+                    ${Object.keys(PLANTILLAS).map(tpl => `
+                      <button type="button" class="chip-btn" onclick="applyTemplateToBusca('${item.id}', '${tpl}')">+ ${tpl}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="mb-2">
+                  ${tasksHtml || '<div style="font-size:12px;color:var(--slate-400);font-style:italic;padding:4px 0">Sin actividades pendientes.</div>'}
+                </div>
+
+                <form onsubmit="addBuscaTask(event, '${item.id}')" style="display:flex;gap:6px">
+                  <input id="new-busca-task-input" type="text" placeholder="Añadir tarea..." class="input-box" style="flex:1" />
+                  <button type="submit" class="btn-primary" style="padding:8px 14px">Añadir</button>
+                </form>
+              </div>
+
+              <div class="pt-2 border-t-light">
+                <label class="field-label" style="color:var(--slate-800)">Destino / Ingresar</label>
+                <p style="font-size:11px;color:var(--slate-500);line-height:1.35">
+                  Marca el encargo como completado y, si ingresa, crea su ficha automáticamente en <strong>MisIngresos</strong>.
+                </p>
+                <div class="dest-grid">
+                  ${destinos.map(dest => {
+                    const isAct = item.destino === dest;
+                    const isNo = dest === 'NO INGRESO';
+                    return `
+                      <button type="button" class="dest-btn ${isNo ? 'no-ing' : ''} ${isAct ? 'active' : ''}" onclick="selectBuscaDestino('${item.id}', '${dest}')">
+                        ${dest}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="sheet-footer">
+              <button type="button" class="btn-primary" style="width:100%;padding:12px;font-size:13.5px" onclick="closeModal()">Listo</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateBuscaField(id, field, val) {
+      const item = state.busca.find(b => b.id === id);
+      if (!item) return;
+      item[field] = val;
+
+      if (item.linkedIngresoId) {
+        const ing = state.ingresos.find(i => i.id === item.linkedIngresoId);
+        if (ing) {
+          if (field === 'nhc') ing.nhc = val;
+          if (field === 'nombre') ing.nombre = val;
+          if (field === 'motivo') ing.motivo = val;
+          if (field === 'notas' || field === 'enfermedadActual') {
+            ing.notas = [item.enfermedadActual, item.notas].filter(Boolean).join(' · ');
+          }
+        }
+      }
+      saveState();
+      renderHeader();
+      renderMiBusca();
+    }
+
+    function applyTemplateToBusca(id, tplKey) {
+      const item = state.busca.find(b => b.id === id);
+      if (!item || !PLANTILLAS[tplKey]) return;
+      PLANTILLAS[tplKey].forEach(text => {
+        item.tasks.push({ id: uid(), text, done: false });
+      });
+      saveState();
+      openBuscaDetailModal(id);
+      renderApp();
+      showToast(`Plantilla "${tplKey}" aplicada`);
+    }
+
+    function addBuscaTask(e, id) {
+      e.preventDefault();
+      const input = document.getElementById('new-busca-task-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const item = state.busca.find(b => b.id === id);
+      if (!item) return;
+      item.tasks.push({ id: uid(), text, done: false });
+      saveState();
+      openBuscaDetailModal(id);
+      renderApp();
+    }
+
+    function toggleBuscaTask(buscaId, taskId) {
+      const item = state.busca.find(b => b.id === buscaId);
+      if (!item) return;
+      const t = item.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.done = !t.done;
+      if (item.tasks.length > 0 && item.tasks.every(x => x.done)) {
+        item.completed = true;
+      }
+      saveState();
+      openBuscaDetailModal(buscaId);
+      renderApp();
+    }
+
+    function removeBuscaTask(buscaId, taskId) {
+      const item = state.busca.find(b => b.id === buscaId);
+      if (!item) return;
+      item.tasks = item.tasks.filter(t => t.id !== taskId);
+      if (item.tasks.length > 0 && item.tasks.every(x => x.done)) {
+        item.completed = true;
+      }
+      saveState();
+      openBuscaDetailModal(buscaId);
+      renderApp();
+    }
+
+    function selectBuscaDestino(buscaId, destino) {
+      const item = state.busca.find(b => b.id === buscaId);
+      if (!item) return;
+      item.destino = destino;
+      item.completed = true;
+
+      if (destino === 'NO INGRESO') {
+        if (item.linkedIngresoId) {
+          state.ingresos = state.ingresos.filter(i => i.id !== item.linkedIngresoId);
+          item.linkedIngresoId = null;
+        }
+        saveState();
+        openBuscaDetailModal(buscaId);
+        renderApp();
+        showToast('Marcado como NO INGRESO ✓', 'success');
+        return;
+      }
+
+      const copiedTasks = (item.tasks || []).map(t => ({ id: uid(), text: t.text, done: t.done }));
+      const combinedNotes = [item.enfermedadActual, item.notas].filter(Boolean).join(' · ');
+
+      let existing = item.linkedIngresoId ? state.ingresos.find(i => i.id === item.linkedIngresoId) : null;
+      if (existing) {
+        existing.section = destino;
+        existing.nhc = item.nhc;
+        existing.nombre = item.nombre;
+        existing.motivo = item.motivo;
+        existing.notas = combinedNotes;
+        existing.tasks = copiedTasks;
+      } else {
+        const newId = uid();
+        item.linkedIngresoId = newId;
+        state.ingresos.unshift({
+          id: newId,
+          section: destino,
+          nhc: item.nhc,
+          nombre: item.nombre,
+          motivo: item.motivo,
+          notas: combinedNotes,
+          procedures: { HD: false, ARRT: false, TDI: false, CVE: false },
+          tasks: copiedTasks
+        });
+      }
+
+      saveState();
+      openBuscaDetailModal(buscaId);
+      renderApp();
+      showToast(`Copiado a MisIngresos → ${destino}`, 'success');
+    }
+
+    /* ==========================================================================
+       6. PESTAÑA 2: MisIngresos (PLANTA, CORO, CÓDIGO, OTROS)
+       ========================================================================== */
+    function renderMisIngresos() {
+      const el = document.getElementById('app-content');
+
+      el.innerHTML = INGRESO_SECTIONS.map(sec => {
+        const list = state.ingresos.filter(i => i.section === sec);
+
+        const cards = list.length === 0
+          ? `<div style="border:1.5px dashed var(--slate-200);border-radius:14px;padding:14px;text-align:center;font-size:12px;color:var(--slate-400);background:rgba(255,255,255,0.6)">
+               Sin ingresos en ${sec}
+             </div>`
+          : list.map(ing => {
+              const procs = ing.procedures || {};
+              const activeProcs = PROCEDIMIENTOS_META.filter(p => procs[p.key]);
+              const isBlue = activeProcs.length > 0;
+
+              return `
+                <div class="card ${isBlue ? 'procedure-highlight' : ''}">
+                  <div class="flex-start-between mb-2">
+                    <div class="flex-wrap-gap">
+                      <span class="nhc-badge ${isBlue ? 'sky' : ''}">NHC ${escapeHtml(ing.nhc || 'S/N')}</span>
+                      ${activeProcs.map(p => `<span class="proc-tag">${p.short}</span>`).join('')}
+                    </div>
+                    <button type="button" class="icon-del-btn" title="Eliminar ingreso" onclick="deleteIngreso('${ing.id}')">🗑</button>
+                  </div>
+
+                  <div style="font-size:15px;font-weight:800;color:var(--slate-900)">${escapeHtml(ing.nombre || 'Sin nombre')}</div>
+
+                  <div class="mt-2">
+                    <input
+                      type="text"
+                      value="${escapeHtml(ing.motivo)}"
+                      placeholder="Motivo de ingreso..."
+                      oninput="updateIngresoField('${ing.id}', 'motivo', this.value)"
+                      class="input-box"
+                      style="padding:6px 9px;font-size:12.5px;background:${isBlue ? 'rgba(255,255,255,0.85)' : 'var(--slate-50)'}"
+                    />
+                  </div>
+
+                  <!-- Casillas de Procedimientos al ingreso: HD / ARRT / TDI / CVE -->
+                  <div class="mt-2 pt-2 ${isBlue ? 'border-t-sky' : 'border-t-light'}">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:${isBlue ? 'var(--sky-900)' : 'var(--slate-400)'}">
+                      Procedimientos para el pase:
+                    </div>
+                    <div class="proc-grid">
+                      ${PROCEDIMIENTOS_META.map(p => {
+                        const checked = !!procs[p.key];
+                        return `
+                          <label class="proc-check-pill ${checked ? 'active' : ''}">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleIngresoProc('${ing.id}', '${p.key}')" />
+                            <span><strong>${p.short}</strong> · ${p.label.split(' ')[0]}</span>
+                          </label>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  <!-- Actividades pendientes editables desde la pantalla principal -->
+                  <div class="mt-2 pt-2 ${isBlue ? 'border-t-sky' : 'border-t-light'}">
+                    <div class="flex-between mb-2">
+                      <span style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--slate-500)">Actividades pendientes</span>
+                      <span style="font-size:10.5px;color:var(--slate-400);font-weight:700">${(ing.tasks || []).filter(t => t.done).length}/${(ing.tasks || []).length}</span>
+                    </div>
+
+                    ${(ing.tasks || []).map(t => `
+                      <div class="task-row ${isBlue ? 'in-sky' : ''}">
+                        <label class="task-label">
+                          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleIngresoTask('${ing.id}', '${t.id}')" />
+                          <span class="${t.done ? 'task-done-text' : ''}">${escapeHtml(t.text)}</span>
+                        </label>
+                        <button type="button" class="icon-del-btn" onclick="removeIngresoTask('${ing.id}', '${t.id}')">✕</button>
+                      </div>
+                    `).join('')}
+
+                    <form onsubmit="addIngresoTask(event, '${ing.id}')" style="display:flex;gap:6px;margin-top:6px">
+                      <input type="text" placeholder="+ Añadir tarea para pase..." class="input-box" style="flex:1;padding:7px 10px;font-size:12px;background:#fff" />
+                      <button type="submit" class="btn-secondary" style="padding:7px 11px">Añadir</button>
+                    </form>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <section style="margin-bottom:16px">
+            <div class="section-title-bar flex-between">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="red-pill-bar"></span>
+                <h2 style="font-size:14px;font-weight:900;letter-spacing:0.03em">${sec}</h2>
+                <span class="nhc-badge">${list.length}</span>
+              </div>
+              <button type="button" class="chip-btn" onclick="openNewIngresoModal('${sec}')">+ Añadir</button>
+            </div>
+            ${cards}
+          </section>
+        `;
+      }).join('');
+    }
+
+    function toggleIngresoProc(ingId, procKey) {
+      const ing = state.ingresos.find(i => i.id === ingId);
+      if (!ing) return;
+      if (!ing.procedures) ing.procedures = { HD: false, ARRT: false, TDI: false, CVE: false };
+      ing.procedures[procKey] = !ing.procedures[procKey];
+      saveState();
+      renderHeader();
+      renderMisIngresos();
+    }
+
+    function updateIngresoField(ingId, field, val) {
+      const ing = state.ingresos.find(i => i.id === ingId);
+      if (!ing) return;
+      ing[field] = val;
+      saveState();
+    }
+
+    function toggleIngresoTask(ingId, taskId) {
+      const ing = state.ingresos.find(i => i.id === ingId);
+      if (!ing) return;
+      const t = ing.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.done = !t.done;
+      saveState();
+      renderMisIngresos();
+    }
+
+    function addIngresoTask(e, ingId) {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      const text = input.value.trim();
+      if (!text) return;
+      const ing = state.ingresos.find(i => i.id === ingId);
+      if (!ing) return;
+      ing.tasks.push({ id: uid(), text, done: false });
+      saveState();
+      renderMisIngresos();
+    }
+
+    function removeIngresoTask(ingId, taskId) {
+      const ing = state.ingresos.find(i => i.id === ingId);
+      if (!ing) return;
+      ing.tasks = ing.tasks.filter(t => t.id !== taskId);
+      saveState();
+      renderMisIngresos();
+    }
+
+    function deleteIngreso(ingId) {
+      state.ingresos = state.ingresos.filter(i => i.id !== ingId);
+      saveState();
+      renderHeader();
+      renderMisIngresos();
+      showToast('Ingreso eliminado', 'danger');
+    }
+
+    function openNewIngresoModal(defaultSec = 'PLANTA') {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+              <div class="sheet-handle"></div>
+              <div class="flex-between">
+                <h2 style="font-size:17px;font-weight:800">Nuevo Ingreso Manual</h2>
+                <button type="button" class="btn-secondary" style="padding:6px 10px" onclick="closeModal()">✕</button>
+              </div>
+            </div>
+            <form onsubmit="handleCreateIngreso(event)" class="sheet-body">
+              <div class="mb-3">
+                <label class="field-label">Destino</label>
+                <div class="grid-4-cols">
+                  ${INGRESO_SECTIONS.map(sec => `
+                    <label style="cursor:pointer">
+                      <input type="radio" name="ni-sec" value="${sec}" ${sec === defaultSec ? 'checked' : ''} style="display:none" onchange="this.parentElement.parentElement.querySelectorAll('div').forEach(d=>d.style.background='');this.nextElementSibling.style.background='var(--crimson-600)';this.nextElementSibling.style.color='#fff'" />
+                      <div style="text-align:center;padding:8px 4px;border-radius:10px;border:1px solid var(--crimson-200);font-size:11.5px;font-weight:800;background:${sec === defaultSec ? 'var(--crimson-600)' : 'var(--crimson-50)'};color:${sec === defaultSec ? '#fff' : 'var(--crimson-700)'}">
+                        ${sec}
+                      </div>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="grid-3-cols mb-3">
+                <div>
+                  <label class="field-label">NHC</label>
+                  <input id="ni-nhc" type="text" inputmode="numeric" placeholder="NHC" class="input-box" style="font-weight:700" />
+                </div>
+                <div>
+                  <label class="field-label">Nombre *</label>
+                  <input id="ni-nombre" type="text" required placeholder="Nombre y edad" class="input-box" style="font-weight:700" />
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="field-label">Motivo de ingreso *</label>
+                <input id="ni-motivo" type="text" required placeholder="Diagnóstico principal" class="input-box" />
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%;padding:13px">Guardar Ingreso</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCreateIngreso(e) {
+      e.preventDefault();
+      const section = document.querySelector('input[name="ni-sec"]:checked').value;
+      const nhc = document.getElementById('ni-nhc').value.trim();
+      const nombre = document.getElementById('ni-nombre').value.trim();
+      const motivo = document.getElementById('ni-motivo').value.trim();
+
+      state.ingresos.unshift({
+        id: uid(),
+        section,
+        nhc,
+        nombre,
+        motivo,
+        notas: '',
+        procedures: { HD: false, ARRT: false, TDI: false, CVE: false },
+        tasks: []
+      });
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Ingreso añadido a ${section}`, 'success');
+    }
+
+    /* ==========================================================================
+       7. PESTAÑA 3: UCOR (6 Camas + Rescate automático desde Ingresos CORO)
+       ========================================================================== */
+    function renderUCOR() {
+      const el = document.getElementById('app-content');
+      const coroPatientsCount = state.ingresos.filter(i => i.section === 'CORO').length;
+
+      el.innerHTML = state.ucor.map(bed => {
+        const occupied = bed.nombre && bed.nombre.trim() !== '';
+        const pendingCount = (bed.tasks || []).filter(t => !t.done).length;
+
+        return `
+          <div class="card ${occupied ? 'crimson-border' : ''}" style="${!occupied ? 'border-style:dashed;background:rgba(255,255,255,0.65)' : ''};cursor:pointer" onclick="openUcorBoxModal(${bed.box})">
+            <div class="flex-between mb-2">
+              <div class="flex-wrap-gap">
+                <span style="padding:4px 10px;border-radius:10px;font-size:12px;font-weight:900;background:${occupied ? 'var(--crimson-600)' : 'var(--slate-200)'};color:${occupied ? '#fff' : 'var(--slate-700)'}">
+                  BOX ${bed.box}
+                </span>
+                ${occupied && bed.nhc ? `<span class="nhc-badge">NHC ${escapeHtml(bed.nhc)}</span>` : ''}
+                ${pendingCount > 0 ? `<span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#FEF3C7;color:#92400E">${pendingCount} pend.</span>` : ''}
+              </div>
+
+              <button
+                type="button"
+                class="btn-coro-rescue"
+                title="Copiar paciente ingresado en CORO"
+                onclick="event.stopPropagation(); openRescueCoroModal(${bed.box})"
+              >
+                ${ICONS.importCoro}
+                <span>Rescatar CORO${coroPatientsCount > 0 ? ` (${coroPatientsCount})` : ''}</span>
+              </button>
+            </div>
+
+            ${occupied ? `
+              <div style="font-size:15px;font-weight:800;color:var(--slate-900)">${escapeHtml(bed.nombre)}</div>
+              <div style="font-size:12.5px;color:var(--slate-600);margin-top:2px;font-weight:500">${escapeHtml(bed.motivo || 'Sin motivo especificado')}</div>
+
+              ${(bed.tasks && bed.tasks.length > 0) ? `
+                <div class="mt-2 pt-2 border-t-light" onclick="event.stopPropagation()">
+                  ${bed.tasks.map(t => `
+                    <label class="task-label" style="padding:3px 0;font-size:12px">
+                      <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleUcorTask(${bed.box}, '${t.id}')" />
+                      <span class="${t.done ? 'task-done-text' : ''}">${escapeHtml(t.text)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              ` : ''}
+            ` : `
+              <div class="flex-between" style="padding:6px 0;color:var(--slate-400);font-size:12px">
+                <span style="font-style:italic">Cama libre · Tocar para ingreso manual</span>
+                <span style="color:var(--crimson-600);font-weight:800">+ Editar</span>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Modal para rescatar/copiar automáticamente un paciente de MisIngresos -> CORO
+    function openRescueCoroModal(boxNum) {
+      const coroList = state.ingresos.filter(i => i.section === 'CORO');
+
+      const listHtml = coroList.length === 0
+        ? `<div style="padding:24px 12px;text-align:center;color:var(--slate-500);font-size:13px">
+             No hay pacientes registrados en <strong>MisIngresos → CORO</strong> actualmente.
+             <div style="margin-top:10px">
+               <button type="button" class="btn-secondary" onclick="closeModal(); openUcorBoxModal(${boxNum})">Introducir manualmente en BOX ${boxNum}</button>
+             </div>
+           </div>`
+        : coroList.map(ing => {
+            const activeProcs = PROCEDIMIENTOS_META.filter(p => ing.procedures && ing.procedures[p.key]);
+            return `
+              <div class="card crimson-border" style="cursor:pointer" onclick="importCoroPatientToBox(${boxNum}, '${ing.id}')">
+                <div class="flex-between mb-2">
+                  <div class="flex-wrap-gap">
+                    <span class="nhc-badge">NHC ${escapeHtml(ing.nhc || 'S/N')}</span>
+                    ${activeProcs.map(p => `<span class="proc-tag">${p.short}</span>`).join('')}
+                  </div>
+                  <span style="font-size:11px;font-weight:800;color:var(--crimson-600)">Copiar a BOX ${boxNum} →</span>
+                </div>
+                <div style="font-size:14.5px;font-weight:800;color:var(--slate-900)">${escapeHtml(ing.nombre)}</div>
+                <div style="font-size:12px;color:var(--slate-600);margin-top:2px">${escapeHtml(ing.motivo)}</div>
+                ${(ing.tasks && ing.tasks.length > 0) ? `
+                  <div style="font-size:11px;color:var(--slate-400);margin-top:5px">Incluye ${ing.tasks.length} tareas pendientes</div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+              <div class="sheet-handle"></div>
+              <div class="flex-between">
+                <div>
+                  <h2 style="font-size:16.5px;font-weight:800">Rescatar de CORO → BOX ${boxNum}</h2>
+                  <div style="font-size:11.5px;color:var(--slate-500)">Selecciona un paciente ingresado en Coronaria para copiar sus datos</div>
+                </div>
+                <button type="button" class="btn-secondary" style="padding:6px 10px" onclick="closeModal()">✕</button>
+              </div>
+            </div>
+            <div class="sheet-body">
+              ${listHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function importCoroPatientToBox(boxNum, ingresoId) {
+      const bed = state.ucor.find(b => b.box === boxNum);
+      const ing = state.ingresos.find(i => i.id === ingresoId);
+      if (!bed || !ing) return;
+
+      // Buscar también si existe ficha original en MiBusca para enriquecer antecedentes/notas
+      const linkedBusca = state.busca.find(b => b.linkedIngresoId === ing.id || (ing.nhc && b.nhc === ing.nhc));
+
+      bed.nombre = ing.nombre || '';
+      bed.nhc = ing.nhc || '';
+      bed.motivo = ing.motivo || '';
+      bed.antecedentes = linkedBusca
+        ? [linkedBusca.enfermedadActual, linkedBusca.notas].filter(Boolean).join('\n')
+        : (ing.notas || '');
+      bed.tasks = (ing.tasks || []).map(t => ({
+        id: uid(),
+        text: t.text,
+        done: t.done
+      }));
+
+      // Si tenía procedimientos marcados (HD/ARRT/TDI/CVE), añadir recordatorio si no estaba
+      const activeProcs = PROCEDIMIENTOS_META.filter(p => ing.procedures && ing.procedures[p.key]).map(p => p.label);
+      if (activeProcs.length > 0) {
+        bed.tasks.unshift({
+          id: uid(),
+          text: 'Programado: ' + activeProcs.join(', '),
+          done: false
+        });
+      }
+
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Datos de ${bed.nombre} copiados a BOX ${boxNum}`, 'success');
+    }
+
+    function toggleUcorTask(boxNum, taskId) {
+      const bed = state.ucor.find(b => b.box === boxNum);
+      if (!bed) return;
+      const t = bed.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.done = !t.done;
+      saveState();
+      renderUCOR();
+    }
+
+    function openUcorBoxModal(boxNum) {
+      const bed = state.ucor.find(b => b.box === boxNum);
+      if (!bed) return;
+
+      const tasksHtml = (bed.tasks || []).map(t => `
+        <div class="task-row">
+          <label class="task-label">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleUcorTaskInModal(${bed.box}, '${t.id}')" />
+            <span class="${t.done ? 'task-done-text' : ''}">${escapeHtml(t.text)}</span>
+          </label>
+          <button type="button" class="icon-del-btn" onclick="removeUcorTaskInModal(${bed.box}, '${t.id}')">✕</button>
+        </div>
+      `).join('');
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+              <div class="sheet-handle"></div>
+              <div class="flex-between">
+                <span style="padding:4px 11px;border-radius:10px;background:var(--crimson-600);color:#fff;font-size:12.5px;font-weight:900">UCOR · BOX ${bed.box}</span>
+                <div class="flex-wrap-gap">
+                  <button type="button" class="btn-coro-rescue" onclick="openRescueCoroModal(${bed.box})">
+                    ${ICONS.importCoro}
+                    <span>Rescatar de CORO</span>
+                  </button>
+                  ${bed.nombre ? `<button type="button" class="btn-secondary" style="padding:6px 9px;color:var(--crimson-600)" onclick="clearUcorBox(${bed.box})">Vaciar</button>` : ''}
+                  <button type="button" class="btn-secondary" style="padding:6px 10px" onclick="closeModal()">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sheet-body">
+              <div class="grid-3-cols mb-3">
+                <div>
+                  <label class="field-label">NHC</label>
+                  <input type="text" value="${escapeHtml(bed.nhc)}" placeholder="NHC" oninput="updateUcorField(${bed.box}, 'nhc', this.value)" class="input-box" style="font-weight:700" />
+                </div>
+                <div>
+                  <label class="field-label">Nombre del paciente</label>
+                  <input type="text" value="${escapeHtml(bed.nombre)}" placeholder="Nombre y edad" oninput="updateUcorField(${bed.box}, 'nombre', this.value)" class="input-box" style="font-weight:700" />
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="field-label">Motivo de ingreso</label>
+                <input type="text" value="${escapeHtml(bed.motivo)}" placeholder="Ej. SCASEST, BAV completo, EAP..." oninput="updateUcorField(${bed.box}, 'motivo', this.value)" class="input-box" />
+              </div>
+
+              <div class="mb-3">
+                <label class="field-label">Antecedentes</label>
+                <textarea rows="2" placeholder="FRCV, cardiopatía previa, alergias..." oninput="updateUcorField(${bed.box}, 'antecedentes', this.value)" class="textarea-box">${escapeHtml(bed.antecedentes)}</textarea>
+              </div>
+
+              <div class="mb-3">
+                <label class="field-label" style="color:var(--crimson-700)">Ecocardiograma (Eco)</label>
+                <textarea rows="2" placeholder="FEVI, contractilidad segmentaria, valvulopatías, derrame..." oninput="updateUcorField(${bed.box}, 'eco', this.value)" class="textarea-box" style="background:var(--crimson-50);border-color:var(--crimson-100)">${escapeHtml(bed.eco)}</textarea>
+              </div>
+
+              <div class="mb-3">
+                <label class="field-label">Fármacos / Perfusiones</label>
+                <div class="chip-wrap mb-2">
+                  ${FARMACOS_CHIPS.map(f => `<button type="button" class="chip-btn" onclick="appendUcorFarmaco(${bed.box}, '${f}')">+ ${f}</button>`).join('')}
+                </div>
+                <textarea id="ucor-farmacos-ta" rows="2" placeholder="Medicación activa, perfusiones, antiagregación..." oninput="updateUcorField(${bed.box}, 'farmacos', this.value)" class="textarea-box">${escapeHtml(bed.farmacos)}</textarea>
+              </div>
+
+              <div class="pt-2 border-t-light">
+                <label class="field-label" style="color:var(--crimson-700)">Cosas pendientes</label>
+                <div class="mb-2">
+                  ${tasksHtml || '<div style="font-size:12px;color:var(--slate-400);font-style:italic">Sin tareas pendientes en este Box.</div>'}
+                </div>
+                <form onsubmit="addUcorTaskInModal(event, ${bed.box})" style="display:flex;gap:6px">
+                  <input id="new-ucor-task-input" type="text" placeholder="Añadir tarea pendiente..." class="input-box" style="flex:1" />
+                  <button type="submit" class="btn-primary" style="padding:8px 14px">Añadir</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="sheet-footer">
+              <button type="button" class="btn-primary" style="width:100%;padding:12px;font-size:13.5px" onclick="closeModal()">Guardar y Cerrar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateUcorField(boxNum, field, val) {
+      const bed = state.ucor.find(b => b.box === boxNum);
+      if (!bed) return;
+      bed[field] = val;
+      saveState();
+      renderHeader();
+      renderUCOR();
+    }
+
+    function appendUcorFarmaco(boxNum, drug) {
+      const bed = state.ucor.find(b => b.box === boxNum);
+      if (!bed) return;
+      bed.farmacos = bed.farmacos && bed.farmacos.trim() !== ''
+        ? bed.farmacos.trim() + ', ' + drug
+        : drug;
+      saveState();
+      const ta = document.getElementById('ucor-farmacos-ta');
+      if (ta) ta.value = bed.farmacos;
+    }
+
+    function toggleUcorTaskInModal(boxNum, taskId) {
+      const bed = state.ucor.find(b => b.box === boxNum);
+      if (!bed) return;
+      const t = bed.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.done = !t.done;
+      saveState();
+      openUcorBoxModal(boxNum);
+      renderApp();
+    }
+
+    function addUcorTaskInModal(e, boxNum) {
+      e.preventDefault();
+      const input = document.getElementById('new-ucor-task-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const bed = state.ucor.find(b => b.box === boxNum);
+      if (!bed) return;
+      bed.tasks.push({ id: uid(), text, done: false });
+      saveState();
+      openUcorBoxModal(boxNum);
+      renderApp();
+    }
+
+    function removeUcorTaskInModal(boxNum, taskId) {
+      const bed = state.ucor.find(b => b.box === boxNum);
+      if (!bed) return;
+      bed.tasks = bed.tasks.filter(t => t.id !== taskId);
+      saveState();
+      openUcorBoxModal(boxNum);
+      renderApp();
+    }
+
+    function clearUcorBox(boxNum) {
+      const bed = state.ucor.find(b => b.box === boxNum);
+      if (!bed) return;
+      bed.nombre = '';
+      bed.nhc = '';
+      bed.motivo = '';
+      bed.antecedentes = '';
+      bed.eco = '';
+      bed.farmacos = '';
+      bed.tasks = [];
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Box ${boxNum} liberado`, 'success');
+    }
+
+    /* ==========================================================================
+       8. PESTAÑA 4: TAREAS (CORO, BUSCA, URGENCIAS, CITAS, ESTUDIOS, DUDAS)
+       ========================================================================== */
+    function renderTAREAS() {
+      const el = document.getElementById('app-content');
+      const filter = state.tareasFilter || 'TODAS';
+
+      const pills = ['TODAS', ...TAREAS_SECTIONS].map(sec => `
+        <button type="button" class="filter-pill ${filter === sec ? 'active' : ''}" onclick="setTareasFilter('${sec}')">
+          ${sec}
+        </button>
+      `).join('');
+
+      const visibleSections = filter === 'TODAS' ? TAREAS_SECTIONS : [filter];
+
+      const sectionsHtml = visibleSections.map(sec => {
+        const list = state.tareas[sec] || [];
+        // Ordenación estricta: no completadas en orden de escrito, luego completadas en orden de escrito
+        const uncompleted = list.filter(t => !t.done).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        const completed = list.filter(t => t.done).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        const ordered = [...uncompleted, ...completed];
+
+        return `
+          <div class="card">
+            <div class="flex-between mb-2">
+              <div style="display:flex;align-items:center;gap:7px">
+                <span class="pulse-dot" style="width:7px;height:7px;box-shadow:none"></span>
+                <h2 style="font-size:13px;font-weight:900;letter-spacing:0.03em">${sec}</h2>
+              </div>
+              <span style="font-size:11px;color:var(--slate-400);font-weight:700">${uncompleted.length} pend. / ${list.length}</span>
+            </div>
+
+            <form onsubmit="addSectionTask(event, '${sec}')" style="display:flex;gap:6px;margin-bottom:8px">
+              <input type="text" placeholder="Añadir en ${sec}..." class="input-box" style="flex:1;padding:8px 10px;font-size:12.5px" />
+              <button type="submit" class="btn-primary" style="padding:8px 13px">+</button>
+            </form>
+
+            ${ordered.length === 0
+              ? `<div style="font-size:12px;color:var(--slate-400);font-style:italic;padding:3px 2px">Sin tareas en ${sec}</div>`
+              : ordered.map(t => `
+                  <div class="task-row" style="${t.done ? 'background:var(--slate-50);opacity:0.78' : 'background:#fff'}">
+                    <label class="task-label">
+                      <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleSectionTask('${sec}', '${t.id}')" />
+                      <span class="${t.done ? 'task-done-text' : ''}">${escapeHtml(t.text)}</span>
+                    </label>
+                    <button type="button" class="icon-del-btn" onclick="deleteSectionTask('${sec}', '${t.id}')">✕</button>
+                  </div>
+                `).join('')
+            }
+          </div>
+        `;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="filter-scroll">${pills}</div>
+        ${sectionsHtml}
+      `;
+    }
+
+    function setTareasFilter(sec) {
+      state.tareasFilter = sec;
+      saveState();
+      renderTAREAS();
+    }
+
+    function addSectionTask(e, sec) {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      const text = input.value.trim();
+      if (!text) return;
+      if (!state.tareas[sec]) state.tareas[sec] = [];
+      const maxOrd = state.tareas[sec].reduce((m, t) => Math.max(m, t.order ?? 0), 0);
+      state.tareas[sec].push({ id: uid(), text, done: false, order: maxOrd + 1 });
+      saveState();
+      renderApp();
+    }
+
+    function toggleSectionTask(sec, taskId) {
+      const list = state.tareas[sec] || [];
+      const t = list.find(x => x.id === taskId);
+      if (!t) return;
+      t.done = !t.done;
+      saveState();
+      renderApp();
+    }
+
+    function deleteSectionTask(sec, taskId) {
+      if (!state.tareas[sec]) return;
+      state.tareas[sec] = state.tareas[sec].filter(t => t.id !== taskId);
+      saveState();
+      renderApp();
+    }
+
+    /* ==========================================================================
+       9. PESTAÑA 5: MisGuardias (Estadísticas, PDF Nativo Autónomo, Respaldo y Reinicio)
+       ========================================================================== */
+    function computeStats() {
+      const totalBusca = state.busca.length;
+      const doneBusca = state.busca.filter(b => b.completed).length;
+      const totalIng = state.ingresos.length;
+      const bySec = {
+        PLANTA: state.ingresos.filter(i => i.section === 'PLANTA').length,
+        CORO: state.ingresos.filter(i => i.section === 'CORO').length,
+        'CÓDIGO': state.ingresos.filter(i => i.section === 'CÓDIGO').length,
+        OTROS: state.ingresos.filter(i => i.section === 'OTROS').length
+      };
+      const procs = { HD: 0, ARRT: 0, TDI: 0, CVE: 0 };
+      state.ingresos.forEach(i => {
+        if (!i.procedures) return;
+        if (i.procedures.HD) procs.HD++;
+        if (i.procedures.ARRT) procs.ARRT++;
+        if (i.procedures.TDI) procs.TDI++;
+        if (i.procedures.CVE) procs.CVE++;
+      });
+      const occUcor = state.ucor.filter(b => b.nombre && b.nombre.trim() !== '').length;
+      const allTareas = Object.values(state.tareas).flat();
+      const doneTareas = allTareas.filter(t => t.done).length;
+
+      return { totalBusca, doneBusca, totalIng, bySec, procs, occUcor, totalTareas: allTareas.length, doneTareas };
+    }
+
+    function renderMisGuardias() {
+      const el = document.getElementById('app-content');
+      const s = computeStats();
+
+      el.innerHTML = `
+        <div class="hero-stats">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--crimson-100)">
+            Informe Estadístico de Guardia
+          </div>
+          <div class="hero-grid">
+            <div class="hero-box">
+              <div class="hero-num">${s.totalBusca}</div>
+              <div class="hero-lbl">Llamadas Busca</div>
+            </div>
+            <div class="hero-box">
+              <div class="hero-num">${s.totalIng}</div>
+              <div class="hero-lbl">Ingresos</div>
+            </div>
+            <div class="hero-box">
+              <div class="hero-num">${s.occUcor}/6</div>
+              <div class="hero-lbl">Camas UCOR</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:12.5px;font-weight:900;text-transform:uppercase;color:var(--slate-800);margin-bottom:10px">
+            Desglose de Actividad
+          </h3>
+
+          <div class="flex-between" style="font-size:12.5px;padding:7px 0;border-bottom:1px solid var(--slate-100)">
+            <span style="color:var(--slate-600)">Encargos MiBusca resueltos</span>
+            <strong>${s.doneBusca} / ${s.totalBusca}</strong>
+          </div>
+
+          <div style="padding:9px 0;border-bottom:1px solid var(--slate-100)">
+            <div style="font-size:12px;color:var(--slate-600);margin-bottom:6px">Ingresos por ubicación:</div>
+            <div class="grid-4-cols" style="text-align:center">
+              <div style="background:var(--crimson-50);border:1px solid var(--crimson-100);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--crimson-700)">${s.bySec.PLANTA}</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--crimson-900)">PLANTA</div>
+              </div>
+              <div style="background:var(--crimson-50);border:1px solid var(--crimson-100);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--crimson-700)">${s.bySec.CORO}</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--crimson-900)">CORO</div>
+              </div>
+              <div style="background:var(--crimson-50);border:1px solid var(--crimson-100);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--crimson-700)">${s.bySec['CÓDIGO']}</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--crimson-900)">CÓDIGO</div>
+              </div>
+              <div style="background:var(--crimson-50);border:1px solid var(--crimson-100);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--crimson-700)">${s.bySec.OTROS}</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--crimson-900)">OTROS</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="padding:9px 0;border-bottom:1px solid var(--slate-100)">
+            <div style="font-size:12px;color:var(--slate-600);margin-bottom:6px">Procedimientos marcados para pase:</div>
+            <div class="grid-4-cols" style="text-align:center">
+              <div style="background:var(--sky-50);border:1px solid var(--sky-200);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--sky-700)">${s.procs.HD}</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--sky-900)">HD</div>
+              </div>
+              <div style="background:var(--sky-50);border:1px solid var(--sky-200);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--sky-700)">${s.procs.ARRT}</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--sky-900)">ARRT</div>
+              </div>
+              <div style="background:var(--sky-50);border:1px solid var(--sky-200);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--sky-700)">${s.procs.TDI}</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--sky-900)">TDI</div>
+              </div>
+              <div style="background:var(--sky-50);border:1px solid var(--sky-200);border-radius:10px;padding:7px 2px">
+                <div style="font-size:15px;font-weight:900;color:var(--sky-700)">${s.procs.CVE}</div>
+                <div style="font-size:9.5px;font-weight:800;color:var(--sky-900)">CVE</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-between" style="font-size:12.5px;padding-top:8px">
+            <span style="color:var(--slate-600)">Tareas completadas</span>
+            <strong>${s.doneTareas} / ${s.totalTareas}</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" style="width:100%;padding:15px;font-size:14px;margin-bottom:6px" onclick="generateAndSharePDF()">
+          ${ICONS.share}
+          <span>Generar PDF Resumen y Guardar en Drive</span>
+        </button>
+        <p style="font-size:11px;color:var(--slate-400);text-align:center;margin-bottom:14px">
+          Abre la hoja de compartir de iOS para guardarlo directamente en Google Drive o Archivos.
+        </p>
+
+        <div class="card">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--slate-500);margin-bottom:8px">
+            Copias de seguridad y App offline
+          </div>
+          <div class="grid-2-cols mb-2">
+            <button type="button" class="btn-secondary" onclick="exportGuardiaJSON()">Exportar copia (.json)</button>
+            <label class="btn-secondary" style="cursor:pointer">
+              Importar (.json)
+              <input type="file" accept=".json,application/json" style="display:none" onchange="importGuardiaJSON(event)" />
+            </label>
+          </div>
+          <button type="button" class="btn-secondary" style="width:100%" onclick="downloadStandaloneHTML()">
+            Descargar App (.html) para Safari / Inicio
+          </button>
+        </div>
+
+        <button type="button" class="btn-secondary" style="width:100%;padding:13px;color:var(--crimson-600);border-color:var(--crimson-200);margin-top:4px" onclick="openResetModal()">
+          Borrar todos los datos y reiniciar guardia
+        </button>
+      `;
+    }
+
+    /* Generador de PDF 100% autónomo en JavaScript puro (sin CDNs externos) */
+    function buildPureJSPDF(lines) {
+      const sanitizeWinAnsi = (str) => {
+        const map = {
+          'á': '\xe1', 'é': '\xe9', 'í': '\xed', 'ó': '\xf3', 'ú': '\xfa',
+          'Á': '\xc1', 'É': '\xc9', 'Í': '\xcd', 'Ó': '\xd3', 'Ú': '\xda',
+          'ñ': '\xf1', 'Ñ': '\xd1', 'ü': '\xfc', 'Ü': '\xdc', '·': '\xb7',
+          'º': '\xba', 'ª': '\xaa', '¿': '\xbf', '¡': '\xa1', '→': '->'
+        };
+        return String(str)
+          .replace(/[^\x20-\x7E]/g, ch => map[ch] || '?')
+          .replace(/\\/g, '\\\\')
+          .replace(/\(/g, '\\(')
+          .replace(/\)/g, '\\)');
+      };
+
+      const wrapText = (txt, maxChars = 84) => {
+        const words = String(txt).split(' ');
+        const out = [];
+        let cur = '';
+        words.forEach(w => {
+          if ((cur + ' ' + w).trim().length <= maxChars) {
+            cur = (cur + ' ' + w).trim();
+          } else {
+            if (cur) out.push(cur);
+            cur = w;
+          }
+        });
+        if (cur) out.push(cur);
+        return out.length ? out : [''];
+      };
+
+      const pages = [[]];
+      let y = 785;
+      lines.forEach(item => {
+        const wrapped = wrapText(item.text, item.bold ? 78 : 88);
+        wrapped.forEach((wLine, idx) => {
+          if (y < 48) {
+            pages.push([]);
+            y = 785;
+          }
+          pages[pages.length - 1].push({
+            text: wLine,
+            y,
+            bold: item.bold && idx === 0,
+            size: item.size || 10,
+            red: !!item.red
+          });
+          y -= (item.size || 10) + 4.5;
+        });
+        if (item.spaceAfter) y -= item.spaceAfter;
+      });
+
+      const objects = [];
+      const addObj = (content) => {
+        objects.push(content);
+        return objects.length;
+      };
+
+      const catalogId = addObj('');
+      const pagesId = addObj('');
+      const fontRegId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+      const fontBoldId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+
+      const pageIds = [];
+      pages.forEach(pageLines => {
+        let stream = '';
+        pageLines.forEach(l => {
+          const fontRef = l.bold ? '/F2' : '/F1';
+          const colorOp = l.red ? '0.72 0.11 0.11 rg' : '0.1 0.12 0.16 rg';
+          stream += `BT ${fontRef} ${l.size} Tf ${colorOp} 42 ${l.y.toFixed(1)} Td (${sanitizeWinAnsi(l.text)}) Tj ET\n`;
+        });
+        const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
+        const pId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        pageIds.push(pId);
+      });
+
+      objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
+      objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      objects.forEach((obj, i) => {
+        offsets.push(pdf.length);
+        pdf += `${i + 1} 0 obj\n${obj}\nendobj\n`;
+      });
+
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i <= objects.length; i++) {
+        pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xFF;
+      return new Blob([bytes], { type: 'application/pdf' });
+    }
+
+    async function generateAndSharePDF() {
+      try {
+        const s = computeStats();
+        const lines = [
+          { text: 'RESUMEN DE GUARDIA - CARDIOLOGIA', bold: true, size: 15, red: true, spaceAfter: 2 },
+          { text: `Fecha: ${state.shiftDate} | Hora informe: ${currentHHMM()}`, size: 10, spaceAfter: 8 },
+          { text: '1. INFORME ESTADISTICO', bold: true, size: 12, red: true, spaceAfter: 3 },
+          { text: `- Encargos MiBusca: ${s.totalBusca} totales (${s.doneBusca} resueltos, ${s.totalBusca - s.doneBusca} pendientes)`, size: 10 },
+          { text: `- Ingresos: ${s.totalIng} (PLANTA: ${s.bySec.PLANTA} | CORO: ${s.bySec.CORO} | CODIGO: ${s.bySec['CÓDIGO']} | OTROS: ${s.bySec.OTROS})`, size: 10 },
+          { text: `- Procedimientos pase: HD (${s.procs.HD}) | ARRT (${s.procs.ARRT}) | TDI (${s.procs.TDI}) | CVE (${s.procs.CVE})`, size: 10 },
+          { text: `- Ocupacion UCOR: ${s.occUcor}/6 camas | Tareas completadas: ${s.doneTareas}/${s.totalTareas}`, size: 10, spaceAfter: 8 },
+          { text: '2. REGISTRO DE CONSULTAS (MiBusca)', bold: true, size: 12, red: true, spaceAfter: 3 }
+        ];
+
+        if (state.busca.length === 0) {
+          lines.push({ text: 'Sin encargos registrados.', size: 10, spaceAfter: 6 });
+        } else {
+          state.busca.forEach((b, idx) => {
+            const st = b.completed ? '[COMPLETADO]' : '[PENDIENTE]';
+            const dst = b.destino ? ` -> ${b.destino}` : '';
+            lines.push({ text: `${idx + 1}. [${b.createdAt}] NHC ${b.nhc || 'S/N'} - ${b.nombre} ${st}${dst}`, bold: true, size: 10 });
+            if (b.motivo) lines.push({ text: `   Motivo: ${b.motivo}`, size: 9.5 });
+            if (b.enfermedadActual) lines.push({ text: `   EA: ${b.enfermedadActual}`, size: 9 });
+            if (b.notas) lines.push({ text: `   Notas: ${b.notas}`, size: 9, spaceAfter: 3 });
+          });
+        }
+
+        lines.push({ text: '3. INGRESOS PARA PASE DE GUARDIA (MisIngresos)', bold: true, size: 12, red: true, spaceAfter: 3 });
+        INGRESO_SECTIONS.forEach(sec => {
+          const items = state.ingresos.filter(i => i.section === sec);
+          if (!items.length) return;
+          lines.push({ text: `* ${sec} (${items.length}):`, bold: true, size: 10.5 });
+          items.forEach(ing => {
+            const pList = PROCEDIMIENTOS_META.filter(p => ing.procedures && ing.procedures[p.key]).map(p => p.short);
+            const pStr = pList.length ? ` [PROC: ${pList.join(', ')}]` : '';
+            lines.push({ text: `  - NHC ${ing.nhc || 'S/N'} ${ing.nombre}: ${ing.motivo}${pStr}`, bold: pList.length > 0, size: 9.5 });
+          });
+        });
+
+        lines.push({ text: '4. UNIDAD CORONARIA (UCOR BOX 1-6)', bold: true, size: 12, red: true, spaceAfter: 3 });
+        state.ucor.forEach(b => {
+          if (!b.nombre || !b.nombre.trim()) {
+            lines.push({ text: `- BOX ${b.box}: Libre`, size: 9.5 });
+          } else {
+            lines.push({ text: `- BOX ${b.box}: NHC ${b.nhc || 'S/N'} ${b.nombre} (${b.motivo})`, bold: true, size: 9.5 });
+            if (b.eco) lines.push({ text: `  Eco: ${b.eco}`, size: 9 });
+            if (b.farmacos) lines.push({ text: `  Farmacos: ${b.farmacos}`, size: 9 });
+          }
+        });
+
+        lines.push({ text: '5. TAREAS DE GUARDIA', bold: true, size: 12, red: true, spaceAfter: 3 });
+        TAREAS_SECTIONS.forEach(sec => {
+          const list = state.tareas[sec] || [];
+          if (!list.length) return;
+          lines.push({ text: `* ${sec}:`, bold: true, size: 10 });
+          list.forEach(t => lines.push({ text: `  ${t.done ? '[x]' : '[ ]'} ${t.text}`, size: 9 }));
+        });
+
+        const pdfBlob = buildPureJSPDF(lines);
+        const fileName = `Guardia_Cardiologia_${new Date().toISOString().slice(0, 10)}.pdf`;
+        const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'Resumen Guardia Cardiología',
+            text: `Resumen de guardia (${state.shiftDate})`,
+            files: [file]
+          });
+          showToast('PDF compartido / guardado ✓', 'success');
+        } else {
+          const url = URL.createObjectURL(pdfBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('PDF descargado en tu dispositivo', 'success');
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        showToast('Error al generar el PDF', 'danger');
+      }
+    }
+
+    async function exportGuardiaJSON() {
+      try {
+        const fileName = `CardioGuardia_Copia_${new Date().toISOString().slice(0, 10)}.json`;
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const file = new File([blob], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'Copia CardioGuardia', files: [file] });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        }
+        showToast('Copia exportada ✓', 'success');
+      } catch {}
+    }
+
+    function importGuardiaJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state = normalizeState(parsed);
+          saveState();
+          renderApp();
+          showToast('Guardia importada correctamente ✓', 'success');
+        } catch {
+          showToast('Archivo JSON inválido', 'danger');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function downloadStandaloneHTML() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'CardioGuardia.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Archivo CardioGuardia.html descargado', 'success');
+      } catch {
+        showToast('No se pudo descargar el HTML', 'danger');
+      }
+    }
+
+    function openResetModal() {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop center" onclick="closeModal()">
+          <div class="dialog-panel" onclick="event.stopPropagation()">
+            <h3 style="font-size:16px;font-weight:800;text-align:center;color:var(--slate-900)">¿Reiniciar toda la guardia?</h3>
+            <p style="font-size:12.5px;color:var(--slate-500);text-align:center;margin-top:6px;line-height:1.4">
+              Se borrarán todos los encargos de <strong>MiBusca</strong>, ingresos de <strong>MisIngresos</strong>, camas de <strong>UCOR</strong> y listas de <strong>TAREAS</strong>.
+            </p>
+            <div class="grid-2-cols" style="margin-top:18px">
+              <button type="button" class="btn-secondary" style="padding:11px" onclick="closeModal()">Cancelar</button>
+              <button type="button" class="btn-primary" style="padding:11px" onclick="confirmResetGuardia()">Sí, borrar todo</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmResetGuardia() {
+      state = {
+        activeTab: 'MiBusca',
+        shiftDate: new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }),
+        updatedAt: Date.now(),
+        busca: [],
+        ingresos: [],
+        ucor: [1, 2, 3, 4, 5, 6].map(box => ({
+          box, nombre: '', nhc: '', motivo: '', antecedentes: '', eco: '', farmacos: '', tasks: []
+        })),
+        tareas: { CORO: [], BUSCA: [], URGENCIAS: [], CITAS: [], ESTUDIOS: [], DUDAS: [] },
+        tareasFilter: 'TODAS'
+      };
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Guardia reiniciada desde cero', 'success');
+    }
+
+    /* ==========================================================================
+       10. UTILIDADES GLOBALES Y LISTENERS DE PERSISTENCIA INMEDIATA
+       ========================================================================== */
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function renderApp() {
+      renderHeader();
+      renderBottomNav();
+      if (state.activeTab === 'MiBusca') renderMiBusca();
+      else if (state.activeTab === 'MisIngresos') renderMisIngresos();
+      else if (state.activeTab === 'UCOR') renderUCOR();
+      else if (state.activeTab === 'TAREAS') renderTAREAS();
+      else if (state.activeTab === 'MisGuardias') renderMisGuardias();
+      else renderMiBusca();
+    }
+
+    // Guardado automático en cada evento de edición o salida en iOS
+    document.addEventListener('input', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
+        saveState();
+      }
+    }, true);
+
+    document.addEventListener('change', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
+        saveState();
+      }
+    }, true);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveState();
+    });
+
+    window.addEventListener('pagehide', () => saveState());
+    window.addEventListener('beforeunload', () => saveState());
+
+    // Arranque inmediato sin esperar recursos externos
+    checkSandboxContext();
+    renderApp();
+    syncFromIDBOnBoot();
+  </script>
+
+</body></html>
